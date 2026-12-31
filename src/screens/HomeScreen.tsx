@@ -363,7 +363,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
         <View style={styles.footerCard}>
           <ShieldCheck size={16} color={colors.teal} />
           <Text style={styles.footerText}>
-            100% Free · Zero Ads · Australian Curriculum v9.0 aligned · Independent of ACARA
+            Australian Curriculum v9.0 aligned · Independent of ACARA
           </Text>
         </View>
       </View>
@@ -416,7 +416,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
                 <View
                   style={[
                     styles.guideExampleBox,
-                    { borderLeftColor: info.color, backgroundColor: info.lightBg },
+                    { borderWidth: 4, borderColor: info.color, backgroundColor: info.lightBg },
                   ]}
                 >
                   <Text style={[styles.guideExampleLabel, { color: info.darkColor }]}>
@@ -844,7 +844,6 @@ const styles = StyleSheet.create({
   },
   guideExampleBox: {
     borderRadius: radius.lg,
-    borderLeftWidth: 4,
     padding: spacing.lg,
     gap: 6,
   },

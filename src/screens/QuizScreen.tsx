@@ -159,8 +159,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
     currentQ.kind === 'mcq'
       ? selectedOption !== null
       : currentQ.kind === 'spot_error'
-      ? selectedWord !== null
-      : numericText.trim().length > 0;
+        ? selectedWord !== null
+        : numericText.trim().length > 0;
 
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -411,8 +411,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
                   currentQ.kind === 'mcq'
                     ? `${currentQ.prompt}. Options: ${currentQ.options.map((o, i) => `${LETTERS[i]}: ${o}`).join('. ')}`
                     : currentQ.kind === 'spot_error'
-                    ? `${currentQ.prompt}. ${currentQ.sentenceWords.join(' ')}`
-                    : currentQ.prompt
+                      ? `${currentQ.prompt}. ${currentQ.sentenceWords.join(' ')}`
+                      : currentQ.prompt
                 }
               />
               {!submitted && (
@@ -932,9 +932,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFDF8',
     borderRadius: radius.lg,
     borderWidth: 1.5,
-    borderColor: '#D6E4FB',
-    borderLeftWidth: 4,
-    borderLeftColor: colors.reading,
+    borderColor: colors.reading,
     padding: spacing.md,
     marginBottom: spacing.lg,
   },
@@ -1288,8 +1286,8 @@ const styles = StyleSheet.create({
   hintCard: {
     width: '100%',
     backgroundColor: '#FFFBEB',
-    borderLeftWidth: 4,
-    borderLeftColor: colors.gold,
+    borderWidth: 2,
+    borderColor: colors.gold,
     borderRadius: radius.md,
     padding: 12,
   },
