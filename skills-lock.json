@@ -91,6 +91,12 @@
       "skillPath": "skills/prototype/SKILL.md",
       "computedHash": "dd1e8e4cfe0de9beba43bef6232255e222f20bf630bd97c47bd174ed7a5bc66a"
     },
+    "ruido": {
+      "source": "AnaArsonist/ruido",
+      "sourceType": "github",
+      "skillPath": "skills/ruido/SKILL.md",
+      "computedHash": "087621f0e2dd516558fa2352cf5cecb43d01fcae67bae8e07ede5b1debade72b"
+    },
     "ui-research": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
