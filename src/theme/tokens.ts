@@ -125,3 +125,163 @@ export const shadows = {
 } as const;
 
 export const MAX_CONTENT_WIDTH = 780;
+
+export type PaperTintId = 'white' | 'blue' | 'lilac' | 'green' | 'yellow';
+
+export interface PaperTintPreset {
+  id: PaperTintId;
+  label: string;
+  surface: string;
+  canvas: string;
+  border: string;
+  ink: string;
+  inkSoft: string;
+  swatch: string;
+}
+
+/**
+ * Official ACARA NAPLAN Online accessibility colour themes (WCAG 2.0 AA),
+ * pairing dark high-contrast ink with five low-glare background tints.
+ */
+export const paperTints: Record<PaperTintId, PaperTintPreset> = {
+  white: {
+    id: 'white',
+    label: 'Warm White',
+    surface: '#FFFFFF',
+    canvas: '#FAF7F2',
+    border: '#E8E1D3',
+    ink: '#1C2426',
+    inkSoft: '#49565A',
+    swatch: '#FFFFFF',
+  },
+  blue: {
+    id: 'blue',
+    label: 'Soft Blue',
+    surface: '#EBF3FF',
+    canvas: '#E2ECFC',
+    border: '#C4D7F5',
+    ink: '#11181A',
+    inkSoft: '#2E4057',
+    swatch: '#D8E8FF',
+  },
+  lilac: {
+    id: 'lilac',
+    label: 'Soft Lilac',
+    surface: '#F3EEFF',
+    canvas: '#EAE2FC',
+    border: '#D5C7F2',
+    ink: '#11181A',
+    inkSoft: '#3D315B',
+    swatch: '#E6DCFF',
+  },
+  green: {
+    id: 'green',
+    label: 'Soft Green',
+    surface: '#EAF6EE',
+    canvas: '#DFEFE5',
+    border: '#BDDFC9',
+    ink: '#11181A',
+    inkSoft: '#244735',
+    swatch: '#D4EEDF',
+  },
+  yellow: {
+    id: 'yellow',
+    label: 'Soft Yellow',
+    surface: '#FFFBE6',
+    canvas: '#FAF3D2',
+    border: '#E8DCAA',
+    ink: '#11181A',
+    inkSoft: '#4D421B',
+    swatch: '#FFF3BF',
+  },
+};
+
+export const layout = {
+  maxContentWidth: MAX_CONTENT_WIDTH,
+  readingMeasureMax: 660,
+  splitBreakpoint: 768,
+  minTapTarget: 48,
+  optionGap: 12,
+} as const;
+
+export const typography = {
+  displayLg: {
+    fontFamily: fonts.display,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.2,
+  },
+  displayMd: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.1,
+  },
+  heading: {
+    fontFamily: fonts.bodyExtra,
+    fontSize: 18,
+    lineHeight: 25,
+  },
+  body: {
+    fontFamily: fonts.body,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  bodyReading: {
+    fontFamily: fonts.body,
+    fontSize: 17,
+    lineHeight: 27,
+  },
+  label: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  caption: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'] as ('tabular-nums')[],
+  },
+} as const;
+
+/**
+ * Motion tokens following Emil Kowalski's design engineering rules:
+ * - Strong ease-out for entrances/exits, ease-in-out for on-screen movement
+ * - UI transitions stay <= 260ms; entrances never start at scale(0)
+ */
+export const motion = {
+  bezier: {
+    easeOut: [0.23, 1, 0.32, 1] as const,
+    easeInOut: [0.77, 0, 0.175, 1] as const,
+    easeDrawer: [0.32, 0.72, 0, 1] as const,
+  },
+  duration: {
+    press: 120,
+    popover: 160,
+    dropdown: 200,
+    card: 220,
+    modal: 260,
+    exitFast: 180,
+  },
+  scale: {
+    press: 0.97,
+    enter: 0.96,
+  },
+  spring: {
+    tactile: { speed: 32, bounciness: 5 },
+    gentle: { speed: 22, bounciness: 4 },
+  },
+} as const;
+
+export const focusRing = Platform.select({
+  web: {
+    outlineWidth: 2,
+    outlineStyle: 'solid',
+    outlineColor: colors.tealDark,
+    outlineOffset: 2,
+  } as any,
+  default: {},
+});

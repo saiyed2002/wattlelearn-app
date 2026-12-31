@@ -1,5 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, ViewStyle } from 'react-native';
+import { Animated, ViewStyle } from 'react-native';
+import { motion } from '../theme/tokens';
+import { motionEasing, useReducedMotion } from '../theme/motion';
+import { useSurfaceTheme } from '../theme/surfaceMode';
 
 interface FadeSlideInProps {
   delay?: number;
@@ -10,28 +13,34 @@ interface FadeSlideInProps {
 }
 
 /**
- * Staggered micro-entrance animation so screens and cards arrive fluidly
- * instead of snapping flat onto the viewport.
+ * Staggered micro-entrance animation using ease-out tokens.
+ * Drops positional movement when reduced motion is enabled or in assessment mode.
  */
 export const FadeSlideIn: React.FC<FadeSlideInProps> = ({
   delay = 0,
-  distance = 14,
-  duration = 380,
+  distance = 12,
+  duration = motion.duration.card,
   style,
   children,
 }) => {
   const progress = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
+  const surface = useSurfaceTheme();
+
+  const skipOffset = reduced || surface.mode === 'assessment';
+  const effectiveDuration = skipOffset ? motion.duration.popover : Math.min(duration, 260);
+  const effectiveDistance = skipOffset ? 0 : distance;
 
   useEffect(() => {
     progress.setValue(0);
     Animated.timing(progress, {
       toValue: 1,
-      duration,
-      delay,
-      easing: Easing.out(Easing.cubic),
+      duration: effectiveDuration,
+      delay: skipOffset ? 0 : delay,
+      easing: motionEasing.easeOut,
       useNativeDriver: true,
     }).start();
-  }, [delay, duration, progress]);
+  }, [delay, effectiveDuration, skipOffset, progress]);
 
   return (
     <Animated.View
@@ -43,7 +52,7 @@ export const FadeSlideIn: React.FC<FadeSlideInProps> = ({
             {
               translateY: progress.interpolate({
                 inputRange: [0, 1],
-                outputRange: [distance, 0],
+                outputRange: [effectiveDistance, 0],
               }),
             },
           ],

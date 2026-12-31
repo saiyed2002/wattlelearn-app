@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { Home, Compass, Feather, Trophy, ShieldCheck } from 'lucide-react-native';
 import { TabRoute } from '../types';
-import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows } from '../theme/tokens';
+import { colors, focusRing, fonts, layout, MAX_CONTENT_WIDTH, motion, radius, shadows } from '../theme/tokens';
+import { motionEasing, usePointerHover, useReducedMotion } from '../theme/motion';
 
 interface TabBarProps {
   active: TabRoute;
@@ -27,9 +28,12 @@ const ITEMS: { key: TabRoute; label: string; Icon: any }[] = [
 
 export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount = 0 }) => {
   const [barWidth, setBarWidth] = useState(0);
+  const [hoveredKey, setHoveredKey] = useState<TabRoute | null>(null);
+  const [focusedKey, setFocusedKey] = useState<TabRoute | null>(null);
   const activeIdx = Math.max(0, ITEMS.findIndex((i) => i.key === active));
   const slideX = useRef(new Animated.Value(0)).current;
-  const popAnims = useRef(ITEMS.map(() => new Animated.Value(1))).current;
+  const reduced = useReducedMotion();
+  const canHover = usePointerHover();
 
   const horizontalPad = 8;
   const innerWidth = Math.max(0, barWidth - horizontalPad * 2);
@@ -37,28 +41,18 @@ export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount =
 
   useEffect(() => {
     if (slotWidth <= 0) return;
-    Animated.spring(slideX, {
-      toValue: activeIdx * slotWidth,
-      speed: 22,
-      bounciness: 6,
+    const target = activeIdx * slotWidth;
+    if (reduced) {
+      slideX.setValue(target);
+      return;
+    }
+    Animated.timing(slideX, {
+      toValue: target,
+      duration: motion.duration.dropdown,
+      easing: motionEasing.easeOut,
       useNativeDriver: true,
     }).start();
-
-    Animated.sequence([
-      Animated.spring(popAnims[activeIdx], {
-        toValue: 1.18,
-        speed: 40,
-        bounciness: 10,
-        useNativeDriver: true,
-      }),
-      Animated.spring(popAnims[activeIdx], {
-        toValue: 1,
-        speed: 28,
-        bounciness: 8,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [activeIdx, slotWidth, slideX, popAnims]);
+  }, [activeIdx, slotWidth, reduced, slideX]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     setBarWidth(e.nativeEvent.layout.width);
@@ -82,26 +76,29 @@ export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount =
           />
         )}
 
-        {ITEMS.map(({ key, label, Icon }, idx) => {
+        {ITEMS.map(({ key, label, Icon }) => {
           const isActive = active === key;
+          const isHovered = canHover && hoveredKey === key && !isActive;
+          const isFocused = focusedKey === key;
           return (
             <Pressable
               key={key}
               onPress={() => onSelect(key)}
+              onHoverIn={canHover ? () => setHoveredKey(key) : undefined}
+              onHoverOut={canHover ? () => setHoveredKey(null) : undefined}
+              onFocus={() => setFocusedKey(key)}
+              onBlur={() => setFocusedKey(null)}
               style={({ pressed }) => [
                 styles.item,
-                pressed && { opacity: 0.78 },
+                isHovered && styles.itemHovered,
+                isFocused && focusRing,
+                pressed && { opacity: 0.8 },
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={label}
             >
-              <Animated.View
-                style={[
-                  styles.iconBox,
-                  { transform: [{ scale: popAnims[idx] }] },
-                ]}
-              >
+              <View style={styles.iconBox}>
                 <Icon
                   size={20}
                   color={isActive ? colors.tealDark : colors.inkMuted}
@@ -110,7 +107,7 @@ export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount =
                 {key === 'progress' && mistakeCount > 0 && (
                   <View style={styles.dot} />
                 )}
-              </Animated.View>
+              </View>
               <Text
                 numberOfLines={1}
                 style={[styles.label, isActive && styles.labelActive]}
@@ -158,10 +155,15 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
+    minHeight: layout.minTapTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 5,
+    borderRadius: radius.lg,
     zIndex: 1,
+  },
+  itemHovered: {
+    backgroundColor: 'rgba(13, 122, 110, 0.06)',
   },
   iconBox: {
     position: 'relative',

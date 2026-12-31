@@ -7,6 +7,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useReducedMotion } from '../theme/motion';
 
 interface AnimatedMascotProps {
   size?: number;
@@ -18,7 +19,7 @@ interface AnimatedMascotProps {
 
 /**
  * Living Roo mascot with soft circular halo, continuous breathing float,
- * optional celebratory hop, and playful tap wiggle. No square sticker box!
+ * optional celebratory hop, and playful tap wiggle. Respects reduced motion.
  */
 export const AnimatedMascot: React.FC<AnimatedMascotProps> = ({
   size = 112,
@@ -30,9 +31,11 @@ export const AnimatedMascot: React.FC<AnimatedMascotProps> = ({
   const floatY = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const tilt = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     floatY.setValue(0);
+    if (reduced) return;
     const loop = Animated.loop(
       mood === 'celebrate'
         ? Animated.sequence([
@@ -67,10 +70,11 @@ export const AnimatedMascot: React.FC<AnimatedMascotProps> = ({
     );
     loop.start();
     return () => loop.stop();
-  }, [mood, floatY]);
+  }, [mood, reduced, floatY]);
 
   useEffect(() => {
-    if (mood !== 'wave') return;
+    tilt.setValue(0);
+    if (reduced || mood !== 'wave') return;
     const wave = Animated.loop(
       Animated.sequence([
         Animated.timing(tilt, { toValue: 1, duration: 280, useNativeDriver: true }),
@@ -81,9 +85,13 @@ export const AnimatedMascot: React.FC<AnimatedMascotProps> = ({
     );
     wave.start();
     return () => wave.stop();
-  }, [mood, tilt]);
+  }, [mood, reduced, tilt]);
 
   const handleTap = () => {
+    if (reduced) {
+      onPress?.();
+      return;
+    }
     Animated.sequence([
       Animated.spring(scale, {
         toValue: 0.9,

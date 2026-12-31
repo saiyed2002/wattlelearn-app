@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Dimensions, StyleSheet, View } from 'react-native';
 import { colors } from '../theme/tokens';
+import { useReducedMotion } from '../theme/motion';
+import { useSurfaceTheme } from '../theme/surfaceMode';
 
 const PALETTE = [colors.gold, colors.teal, colors.reading, colors.conventions, colors.writing, '#27C07D'];
 const PIECE_COUNT = 26;
@@ -10,6 +12,10 @@ interface ConfettiBurstProps {
 }
 
 export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ active }) => {
+  const reduced = useReducedMotion();
+  const surface = useSurfaceTheme();
+  const shouldPlay = active && !reduced && surface.allowDelightMotion;
+
   const anims = useRef(
     Array.from({ length: PIECE_COUNT }, (_, i) => ({
       progress: new Animated.Value(0),
@@ -23,7 +29,7 @@ export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ active }) => {
   ).current;
 
   useEffect(() => {
-    if (!active) return;
+    if (!shouldPlay) return;
     anims.forEach((p) => {
       p.progress.setValue(0);
       Animated.timing(p.progress, {
@@ -33,9 +39,9 @@ export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ active }) => {
         useNativeDriver: true,
       }).start();
     });
-  }, [active, anims]);
+  }, [shouldPlay, anims]);
 
-  if (!active) return null;
+  if (!shouldPlay) return null;
   const height = Dimensions.get('window').height;
 
   return (

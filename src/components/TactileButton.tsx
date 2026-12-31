@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Animated,
   Pressable,
@@ -8,7 +8,8 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { colors, fonts, radius } from '../theme/tokens';
+import { colors, focusRing, fonts, layout, motion, radius } from '../theme/tokens';
+import { motionEasing, usePointerHover, useReducedMotion } from '../theme/motion';
 
 interface TactileButtonProps {
   label: string;
@@ -42,22 +43,34 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
   testID,
 }) => {
   const pressed = useRef(new Animated.Value(0)).current;
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
+  const canHover = usePointerHover();
 
   const lipDepth = size === 'sm' ? 3 : 4;
 
   const handleIn = () => {
+    if (reduced) {
+      pressed.setValue(1);
+      return;
+    }
     Animated.timing(pressed, {
       toValue: 1,
-      duration: 60,
+      duration: motion.duration.press,
+      easing: motionEasing.easeOut,
       useNativeDriver: true,
     }).start();
   };
 
   const handleOut = () => {
+    if (reduced) {
+      pressed.setValue(0);
+      return;
+    }
     Animated.spring(pressed, {
       toValue: 0,
-      speed: 28,
-      bounciness: 6,
+      ...motion.spring.tactile,
       useNativeDriver: true,
     }).start();
   };
@@ -67,9 +80,15 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
     outputRange: [0, lipDepth],
   });
 
-  const padV = size === 'sm' ? 10 : size === 'lg' ? 16 : 13;
+  const scale = pressed.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, reduced ? 1 : motion.scale.press],
+  });
+
+  const padV = size === 'sm' ? 9 : size === 'lg' ? 15 : 12;
   const padH = size === 'sm' ? 14 : size === 'lg' ? 24 : 20;
   const fontSize = size === 'sm' ? 14 : size === 'lg' ? 17 : 15.5;
+  const minHeight = size === 'sm' ? 40 : layout.minTapTarget;
 
   const effectiveBg = disabled ? '#DDD7C9' : bg;
   const effectiveLip = disabled ? '#C7BFAF' : lipColor;
@@ -80,13 +99,21 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
       onPress={onPress}
       onPressIn={handleIn}
       onPressOut={handleOut}
+      onHoverIn={canHover && !disabled ? () => setHovered(true) : undefined}
+      onHoverOut={canHover ? () => setHovered(false) : undefined}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      hitSlop={size === 'sm' ? 4 : undefined}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel ?? label}
       testID={testID}
       style={[
         styles.outer,
         fullWidth && { width: '100%' },
+        focused && focusRing,
+        { borderRadius: size === 'sm' ? radius.md : radius.lg },
         style,
       ]}
     >
@@ -107,10 +134,12 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
           {
             backgroundColor: effectiveBg,
             borderRadius: size === 'sm' ? radius.md : radius.lg,
+            minHeight,
             paddingVertical: padV,
             paddingHorizontal: padH,
             marginBottom: lipDepth,
-            transform: [{ translateY }],
+            opacity: hovered && !disabled ? 0.94 : 1,
+            transform: [{ translateY }, { scale }],
           },
         ]}
       >
